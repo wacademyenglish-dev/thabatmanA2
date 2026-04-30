@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: The Batman</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bat: {
+                            black: '#050505',
+                            dark: '#111111',
+                            gray: '#374151',
+                            text: '#d1d5db',
+                            red: '#dc2626',
+                            redDark: '#7f1d1d',
+                            green: '#22c55e',
+                            greenDark: '#14532d'
+                        }
+                    },
+                    fontFamily: {
+                        typewriter: ['Courier Prime', 'monospace'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030303;
+            color: #d1d5db;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            background-image: 
+                linear-gradient(to bottom, rgba(220, 38, 38, 0.05) 0%, rgba(3, 3, 3, 1) 100%),
+                url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+        }
+
+        /* =========================================================
+           GOTHAM CITY EFFECTS 
+           ========================================================= */
+        .gotham-skyline {
+            position: fixed; bottom: 64px; left: 0; width: 100%; height: 40vh; z-index: 1;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='300'%3E%3Cpath fill='%2308080a' d='M0 300V150h40v-30h30v30h50v-60h60v60h40v-80h20v-40h30v40h20v80h50v-50h60v50h30v-100h70v100h40v-30h50v30h30v-70h60v70h40v-40h50v40h30v-90h60v90h40v-20h50v20h40v-50h50v50h20V300z'/%3E%3C/svg%3E");
+            background-repeat: repeat-x; background-position: bottom; pointer-events: none;
+            mask-image: linear-gradient(to top, transparent 0%, black 50%);
+            -webkit-mask-image: linear-gradient(to top, transparent 0%, black 50%);
+        }
+
+        .bat-signal-beam {
+            position: fixed; bottom: 15vh; left: 50%; width: 20vw; height: 100vh;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.04) 0%, transparent 80%);
+            filter: blur(25px); z-index: 0; pointer-events: none;
+            transform-origin: bottom center; animation: sweep 14s infinite alternate ease-in-out;
+        }
+        @keyframes sweep {
+            0% { transform: translateX(-50%) rotate(-20deg); }
+            100% { transform: translateX(-50%) rotate(20deg); }
+        }
+
+        .rain-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect x='20' y='0' width='1' height='40' fill='rgba(255,255,255,0.06)'/%3E%3Crect x='120' y='60' width='1' height='30' fill='rgba(255,255,255,0.03)'/%3E%3Crect x='220' y='150' width='1' height='50' fill='rgba(255,255,255,0.07)'/%3E%3Crect x='70' y='200' width='1' height='25' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E");
+            animation: rainFall 0.5s linear infinite;
+        }
+        @keyframes rainFall { 0% { background-position: 0 0; } 100% { background-position: -40px 400px; } }
+
+        /* ========================================================= */
+
+        /* --- Pagination / Slide System --- */
+        .page {
+            display: none; width: 100%; height: 100%;
+            flex-direction: column; align-items: center; justify-content: center; /* CHANGED to center for perfect vertical alignment */
+            overflow-y: auto; animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative; z-index: 10;
+        }
+        .page.active { display: flex; }
+        .page-content { 
+            margin: auto; /* Perfectly centers content vertically and horizontally */
+            width: 100%; max-width: 1000px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            text-align: center; padding: 2rem 1rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); filter: blur(4px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        /* --- UI Elements (Soft Glassmorphism) --- */
+        .bat-panel {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border-radius: 1.5rem;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        }
+        
+        .interactive-card { cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .interactive-card:hover { transform: translateY(-5px) scale(1.02); border-color: rgba(220, 38, 38, 0.5); background-color: rgba(220, 38, 38, 0.05); box-shadow: 0 10px 30px rgba(220, 38, 38, 0.15); }
+        
+        .reveal-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.5s ease; }
+        .interactive-card.open .reveal-content { max-height: 250px; opacity: 1; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); }
+
+        /* --- Video & UI Containers --- */
+        .cinematic-frame {
+            padding: 0; background: transparent;
+            border-radius: 1.5rem; border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 60px rgba(220,38,38,0.15);
+        }
+        .cam-overlay::before {
+            content: "• REC"; position: absolute; top: 20px; left: 25px;
+            color: #ef4444; font-family: 'Courier Prime', monospace; font-weight: bold;
+            animation: blink 1s infinite; z-index: 10; font-size: 1.2rem;
+            text-shadow: 0 0 10px red; pointer-events: none;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* --- Buttons --- */
+        .btn-outline { background-color: transparent; border: 1px solid rgba(255,255,255,0.2); color: #d1d5db; transition: all 0.2s; }
+        .btn-outline:hover { border-color: #b91c1c; color: #fff; background-color: rgba(185,28,28,0.1); }
+
+        /* --- Thematic Mechanics --- */
+        .dict-link {
+            color: #22c55e; border-bottom: 1px dashed #22c55e; cursor: pointer; transition: all 0.2s;
+            text-shadow: 0 0 5px rgba(34,197,94,0.3);
+        }
+        .dict-link:hover { background-color: rgba(34,197,94,0.15); text-shadow: 0 0 15px rgba(34,197,94,0.8); }
+
+        .riddler-terminal {
+            background-color: #020617; border: 2px solid #22c55e; border-radius: 1rem;
+            box-shadow: inset 0 0 20px rgba(34,197,94,0.1), 0 0 30px rgba(34,197,94,0.1);
+            font-family: 'Courier Prime', monospace; color: #22c55e;
+            position: relative; overflow: hidden;
+        }
+        .riddler-terminal::after {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(34,197,94,0.05) 2px, rgba(34,197,94,0.05) 4px);
+            pointer-events: none;
+        }
+
+        /* --- UV Flashlight Mechanic --- */
+        #uv-container {
+            position: relative; overflow: hidden; background: transparent; 
+            border: 1px solid rgba(34,197,94,0.3); border-radius: 1.5rem; cursor: crosshair;
+            background-image: linear-gradient(rgba(34,197,94,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(34,197,94,0.05) 1px, transparent 1px);
+            background-size: 20px 20px; backdrop-filter: blur(10px);
+        }
+        #uv-hidden-text {
+            position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #22c55e; font-family: 'Courier Prime', monospace; font-size: 2.5rem; font-weight: bold; text-shadow: 0 0 25px #22c55e; text-align: center;
+        }
+        #uv-overlay { position: absolute; inset: 0; background: #050505; transition: opacity 0.5s; }
+        .scan-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.3); font-family: 'Courier Prime'; font-size: 1.5rem; pointer-events: none; animation: pulse 2s infinite; z-index: 50; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+
+        /* --- Praise System Animations --- */
+        @keyframes popUp {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        .praise-anim { animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    </style>
+</head>
+<body class="selection:bg-bat-red selection:text-white">
+
+    <!-- AMBIENT BACKGROUNDS -->
+    <div class="bat-signal-beam"></div>
+    <div class="gotham-skyline"></div>
+    <div class="rain-layer"></div>
+
+    <!-- GIANT PRAISE POPUP -->
+    <div id="praise-popup" class="fixed top-1/2 left-1/2 hidden text-bat-red font-black text-4xl md:text-7xl text-center z-[10000] drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)] uppercase tracking-tighter w-full pointer-events-none transform -translate-x-1/2 -translate-y-1/2">
+        <span id="praise-text" style="text-shadow: 0px 4px 20px rgba(220, 38, 38, 0.8);"></span>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="fixed top-0 left-0 w-full h-16 bg-black/30 backdrop-blur-xl border-b border-white/5 z-40 flex items-center justify-between px-4 md:px-6">
+        <div class="flex items-center gap-2 md:gap-4">
+            <span class="text-bat-red text-2xl drop-shadow-[0_0_10px_red]">🦇</span>
+            <h1 class="font-base font-black tracking-widest text-lg text-white uppercase hidden md:block">Teacher's Guide</h1>
+            <span class="bg-bat-red/20 text-bat-red border border-bat-red/50 font-bold text-[10px] md:text-xs px-2 md:px-3 py-1 rounded-full tracking-widest md:ml-2">LEVEL: A2</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-4">
+            <!-- Praise System (Directly on top bar) -->
+            <div class="flex items-center gap-2 md:gap-4 bg-white/5 border border-white/10 rounded-full px-3 md:px-4 py-1.5 shadow-inner mr-1 md:mr-2">
+                <span class="hidden lg:inline text-[10px] text-gray-400 font-typewriter font-bold mr-1">PRAISE:</span>
+                <button onclick="triggerPraise('EXCELLENT! 🦇')" class="text-base md:text-xl hover:scale-125 transition-transform filter drop-shadow-md" title="Excellent">🦇</button>
+                <button onclick="triggerPraise('GREAT DEDUCTION! 🔍')" class="text-base md:text-xl hover:scale-125 transition-transform filter drop-shadow-md" title="Great Deduction">🔍</button>
+                <button onclick="triggerPraise('WELL DONE! 🎯')" class="text-base md:text-xl hover:scale-125 transition-transform filter drop-shadow-md" title="Well Done">🎯</button>
+            </div>
+
+            <button onclick="toggleFullscreen()" class="font-typewriter text-[10px] md:text-xs font-bold text-gray-400 border border-gray-600 rounded-full px-3 md:px-4 py-1.5 hover:bg-white/10 hover:text-white transition-colors hidden sm:block">
+                [ FULLSCREEN ]
+            </button>
+            <button onclick="toggleNotepad()" class="font-typewriter text-[10px] md:text-xs font-bold bg-bat-red text-white px-4 md:px-5 py-1.5 md:py-2 hover:bg-red-800 transition-colors uppercase tracking-widest rounded-full shadow-[0_0_15px_rgba(220,38,38,0.4)]">
+                Case Notes
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="pt-16 pb-20 w-full flex-1 relative flex flex-col z-10 overflow-hidden">
+        
+        <!-- ============================================== -->
+        <!-- ACT I: INTRODUCTION & WARM UP                  -->
+        <!-- ============================================== -->
+
+        <!-- PAGE 1: COVER -->
+        <section class="page active relative overflow-hidden">
+            <!-- New Beautiful Cinematic Background (Reliable TMDB image) -->
+            <div class="absolute inset-0 z-0 pointer-events-none">
+                <img src="https://image.tmdb.org/t/p/original/b0PlSFdSmBgZAqqlOXZEzAT7YNJ.jpg" alt="The Batman Background" class="w-full h-full object-cover opacity-40 mix-blend-luminosity">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-[#030303]"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-[#030303] via-red-900/10 to-[#030303]"></div>
+            </div>
+            
+            <div class="page-content relative z-10">
+                <h1 class="text-6xl md:text-9xl font-black font-base uppercase tracking-widest mb-6 text-white drop-shadow-[0_0_30px_rgba(220,38,38,0.4)]">The Batman</h1>
+                <p class="font-typewriter tracking-widest text-bat-red text-lg md:text-xl mb-10 bg-black/50 px-8 py-3 rounded-full border border-red-900/50 backdrop-blur-md shadow-2xl">WOLFLIX MASTERCLASS // A2 PRE-INTERMEDIATE</p>
+                
+                <div class="bat-panel p-6 max-w-3xl border-t-2 border-bat-red hover:bg-black/40 transition-colors">
+                    <p class="text-xl md:text-2xl font-light text-gray-200 italic leading-relaxed drop-shadow-md">"Fear is a tool. When that light hits the sky, it's not just a call. It's a warning."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: BRIEFING -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Directive 01</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Welcome, Detective</h1>
+                <div class="bat-panel p-10 max-w-4xl text-xl leading-relaxed text-gray-300 border-t-4 border-t-bat-red">
+                    <p class="mb-6">Your student is the newest Detective in the GCPD (Gotham City Police Department). This class focuses on direct, investigative language ideal for the A2 level.</p>
+                    <div class="bg-black/20 p-6 rounded-2xl border border-white/5">
+                        <h3 class="font-bold uppercase text-sm mb-4 text-bat-red tracking-widest">Grammar Targets:</h3>
+                        <ul class="list-none space-y-4 font-base text-lg">
+                            <li class="flex items-center gap-3 justify-center"><span class="text-bat-red">🦇</span> <strong>Imperatives:</strong> Commands and warnings (e.g., "Don't move").</li>
+                            <li class="flex items-center gap-3 justify-center"><span class="text-bat-red">🦇</span> <strong>Modals of Deduction:</strong> Hints and guesses (e.g., "He must be the killer").</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: WARM-UP 1 (THE CITY) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red">Warm-Up</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">The City of Gotham</h1>
+                <p class="text-xl mb-10 text-gray-400 drop-shadow-md">Ask the student the following conversation questions (A2 Level).</p>
+                
+                <div class="grid grid-cols-1 gap-6 w-full max-w-3xl">
+                    <div class="bat-panel p-8 rounded-2xl hover:-translate-y-1 transition-transform">
+                        <h3 class="text-2xl font-bold text-white mb-2">1. Crime in the City</h3>
+                        <p class="text-lg text-gray-300 italic">"Is your city safe at night? What are the biggest problems in big cities today?"</p>
+                    </div>
+                    <div class="bat-panel p-8 rounded-2xl hover:-translate-y-1 transition-transform">
+                        <h3 class="text-2xl font-bold text-white mb-2">2. The Atmosphere</h3>
+                        <p class="text-lg text-gray-300 italic">"Gotham is always raining and dark. How does the weather change your mood?"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: WARM-UP 2 (HEROES VS VIGILANTES) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red">Discussion</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Heroes vs. Vigilantes</h1>
+                
+                <div class="bat-panel p-10 max-w-4xl w-full border-b-4 border-b-bat-red rounded-3xl">
+                    <span class="text-6xl mb-6 block drop-shadow-md">⚖️</span>
+                    <p class="text-2xl font-light text-white italic mb-10 leading-relaxed">
+                        "Batman is not a police officer. He breaks the rules to stop bad people. Do you think it is okay to break the law to do something good?"
+                    </p>
+                    <div class="bg-black/30 p-4 rounded-xl border border-white/5 text-sm text-bat-red font-typewriter">
+                        > Teacher Note: Encourage simple A2 answers (e.g., "I think it is wrong because...", "Sometimes it is necessary").
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: CLASSIFIED SYNOPSIS (INTERACTIVE) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-green animate-pulse">Bat-Computer Access</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Case Synopsis</h1>
+                
+                <p class="text-lg text-gray-400 mb-8 max-w-2xl">Click the highlighted <span class="text-bat-green">green words</span> to access the GCPD Database on the side panel.</p>
+
+                <div class="w-full max-w-4xl bat-panel p-10 md:p-14 rounded-3xl shadow-[0_0_50px_rgba(255,255,255,0.05)] relative text-gray-300 font-typewriter border-t-2 border-t-gray-600">
+                    <!-- Classified Stamp -->
+                    <div class="absolute top-6 right-6 border-2 border-red-700 text-red-700 text-2xl font-black uppercase tracking-widest p-2 opacity-50">
+                        TOP SECRET
+                    </div>
+                    
+                    <h3 class="text-3xl font-black mb-8 uppercase border-b border-gray-700 pb-4 text-white">GCPD File: 01A-BAT</h3>
+                    
+                    <p class="text-xl leading-loose mb-6">
+                        SUBJECT: A masked <span class="dict-link" onclick="openBatComputer('vigilante')">vigilante</span> is fighting crime in Gotham City. He calls himself "Vengeance".
+                    </p>
+                    <p class="text-xl leading-loose mb-6">
+                        NEW THREAT: A mysterious killer named The Riddler is murdering <span class="dict-link" onclick="openBatComputer('corrupt')">corrupt</span> politicians and leaving dangerous <span class="dict-link" onclick="openBatComputer('clues')">clues</span> at the crime scenes.
+                    </p>
+                    <p class="text-xl leading-loose">
+                        MISSION: We must solve the <span class="dict-link" onclick="openBatComputer('riddles')">riddles</span> before he strikes again.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- ACT II: VOCABULARY & GRAMMAR 1                 -->
+        <!-- ============================================== -->
+
+        <!-- PAGE 6: EVIDENCE ROOM (VOCAB 1) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red">Evidence Room</h2>
+                <h1 class="text-4xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Vocabulary: Part 1</h1>
+                <p class="text-lg mb-8 text-gray-400 drop-shadow-md">Click the cards to reveal the crime scene vocabulary.</p>
+                
+                <div class="flex flex-wrap justify-center gap-6 max-w-4xl w-full">
+                    <div class="bat-panel p-8 interactive-card rounded-2xl w-full md:w-[45%] border-l-4 border-l-bat-red" onclick="this.classList.toggle('open')">
+                        <h3 class="font-black text-3xl uppercase tracking-widest mb-1 text-white">Suspect</h3>
+                        <p class="text-xs font-typewriter text-gray-500 uppercase tracking-widest">Noun</p>
+                        <div class="reveal-content">
+                            <p class="text-lg mb-2 text-gray-200">A person the police think did a crime.</p>
+                            <p class="text-sm italic text-gray-400">"The Batman is a suspect."</p>
+                        </div>
+                    </div>
+                    <div class="bat-panel p-8 interactive-card rounded-2xl w-full md:w-[45%] border-l-4 border-l-bat-red" onclick="this.classList.toggle('open')">
+                        <h3 class="font-black text-3xl uppercase tracking-widest mb-1 text-white">Vengeance</h3>
+                        <p class="text-xs font-typewriter text-gray-500 uppercase tracking-widest">Noun</p>
+                        <div class="reveal-content">
+                            <p class="text-lg mb-2 text-gray-200">Hurting someone because they hurt you.</p>
+                            <p class="text-sm italic text-gray-400">"He wants vengeance, not justice."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 7: EVIDENCE ROOM (VOCAB 2) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red">Evidence Room</h2>
+                <h1 class="text-4xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Vocabulary: Part 2</h1>
+                
+                <div class="flex flex-wrap justify-center gap-6 max-w-4xl w-full">
+                    <div class="bat-panel p-8 interactive-card rounded-2xl w-full md:w-[45%] border-l-4 border-l-bat-green" onclick="this.classList.toggle('open')">
+                        <h3 class="font-black text-3xl uppercase tracking-widest mb-1 text-bat-green">Clue</h3>
+                        <p class="text-xs font-typewriter text-gray-500 uppercase tracking-widest">Noun</p>
+                        <div class="reveal-content">
+                            <p class="text-lg mb-2 text-gray-200">A piece of evidence to solve a crime.</p>
+                            <p class="text-sm italic text-gray-400">"He left a clue on the body."</p>
+                        </div>
+                    </div>
+                    <div class="bat-panel p-8 interactive-card rounded-2xl w-full md:w-[45%] border-l-4 border-l-bat-green" onclick="this.classList.toggle('open')">
+                        <h3 class="font-black text-3xl uppercase tracking-widest mb-1 text-bat-green">Riddle</h3>
+                        <p class="text-xs font-typewriter text-gray-500 uppercase tracking-widest">Noun</p>
+                        <div class="reveal-content">
+                            <p class="text-lg mb-2 text-gray-200">A difficult puzzle or question.</p>
+                            <p class="text-sm italic text-gray-400">"Can you solve his riddle?"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 8: GRAMMAR 1 (IMPERATIVES) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">GCPD Training</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-8 text-white drop-shadow-lg">Imperatives</h1>
+                
+                <p class="text-xl mb-10 text-gray-300 drop-shadow-md">We use <strong>Imperatives</strong> to give orders, warnings, or rules.</p>
+
+                <div class="bat-panel p-10 w-full max-w-4xl rounded-3xl border border-white/5">
+                    <div class="flex flex-col md:flex-row gap-12">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-bat-green uppercase tracking-widest mb-6 font-typewriter text-xl bg-bat-green/10 p-2 rounded-lg inline-block">✅ Positive (Do it)</h3>
+                            <p class="text-xl mb-4 font-bold text-gray-400">Base Verb + Object</p>
+                            <p class="text-2xl font-bold text-white italic mb-2">"Answer the question."</p>
+                            <p class="text-2xl font-bold text-white italic">"Look at me."</p>
+                        </div>
+                        <div class="hidden md:block w-px bg-white/10"></div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-bat-red uppercase tracking-widest mb-6 font-typewriter text-xl bg-bat-red/10 p-2 rounded-lg inline-block">❌ Negative (Don't do it)</h3>
+                            <p class="text-xl mb-4 font-bold text-gray-400">Don't + Base Verb</p>
+                            <p class="text-2xl font-bold text-white italic mb-2">"Don't lie to me."</p>
+                            <p class="text-2xl font-bold text-white italic">"Don't move."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 9: GCPD SIMULATOR -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Interactive Exercise</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">GCPD Simulator</h1>
+                
+                <p class="text-lg mb-10 text-gray-300 drop-shadow-md">Complete the police orders using the correct Imperative verb. Click to reveal.</p>
+
+                <div class="space-y-6 text-2xl w-full max-w-3xl">
+                    <div class="bat-panel p-8 interactive-card rounded-2xl flex items-center justify-between border-l-4 border-blue-500" onclick="this.classList.toggle('open')">
+                        <p>1. <span class="border-b-2 border-gray-500 px-8 mx-2 text-transparent">___</span> your hands up!</p>
+                        <div class="reveal-content mt-0 pt-0 border-none m-0 ml-4 text-white font-black">> PUT</div>
+                    </div>
+                    <div class="bat-panel p-8 interactive-card rounded-2xl flex items-center justify-between border-l-4 border-blue-500" onclick="this.classList.toggle('open')">
+                        <p>2. <span class="border-b-2 border-gray-500 px-8 mx-2 text-transparent">___</span> drop the weapon!</p>
+                        <div class="reveal-content mt-0 pt-0 border-none m-0 ml-4 text-white font-black">> DROP</div>
+                    </div>
+                    <div class="bat-panel p-8 interactive-card rounded-2xl flex items-center justify-between border-l-4 border-blue-500" onclick="this.classList.toggle('open')">
+                        <p>3. <span class="border-b-2 border-gray-500 px-8 mx-2 text-transparent">___</span> move or I will shoot.</p>
+                        <div class="reveal-content mt-0 pt-0 border-none m-0 ml-4 text-white font-black">> DON'T</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 10: RIDDLER'S CODE (TERMINAL DESIGN) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-green drop-shadow-[0_0_5px_green] animate-pulse">System Hacked</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Unscramble the Code</h1>
+                
+                <p class="text-lg mb-8 text-gray-300 drop-shadow-md">The Riddler hacked the GCPD terminal. Put the words in the correct order to break the code.</p>
+
+                <div class="w-full max-w-4xl riddler-terminal p-10 text-left">
+                    <p class="mb-4 opacity-70">C:\GCPD\MAINFRAME> _</p>
+                    
+                    <div class="mb-10">
+                        <p class="text-xl mb-4 tracking-widest">>>> ENCRYPTED STRING 01:</p>
+                        <p class="text-2xl font-black text-white bg-bat-greenDark/40 p-3 rounded mb-4 inline-block shadow-[0_0_10px_rgba(34,197,94,0.2)]">me / to / lie / don't</p>
+                        <br>
+                        <button class="bg-bat-green/20 border border-bat-green text-bat-green px-6 py-2 rounded text-sm font-bold uppercase tracking-widest mb-4 hover:bg-bat-green hover:text-black transition-colors" onclick="this.nextElementSibling.classList.toggle('hidden')">DECRYPT</button>
+                        <p class="hidden text-3xl font-black text-white">> "Don't lie to me."</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-xl mb-4 tracking-widest">>>> ENCRYPTED STRING 02:</p>
+                        <p class="text-2xl font-black text-white bg-bat-greenDark/40 p-3 rounded mb-4 inline-block shadow-[0_0_10px_rgba(34,197,94,0.2)]">truth / me / tell / the</p>
+                        <br>
+                        <button class="bg-bat-green/20 border border-bat-green text-bat-green px-6 py-2 rounded text-sm font-bold uppercase tracking-widest mb-4 hover:bg-bat-green hover:text-black transition-colors" onclick="this.nextElementSibling.classList.toggle('hidden')">DECRYPT</button>
+                        <p class="hidden text-3xl font-black text-white">> "Tell me the truth."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- ACT III: THE SCREENING ROOM                    -->
+        <!-- ============================================== -->
+
+        <!-- PAGE 11: SCREENING PREP -->
+        <section class="page">
+            <div class="page-content text-center">
+                <div class="w-32 h-32 rounded-full bg-red-900/10 flex items-center justify-center mb-8 border border-red-500/30 shadow-[0_0_30px_rgba(220,38,38,0.2)] backdrop-blur-md">
+                    <span class="text-6xl text-bat-red animate-pulse drop-shadow-[0_0_10px_red]">🎥</span>
+                </div>
+                <h2 class="font-typewriter font-bold tracking-widest mb-4 uppercase text-sm text-gray-400 drop-shadow-md">Video Evidence</h2>
+                <h1 class="text-5xl md:text-6xl font-black font-base uppercase tracking-widest mb-8 text-white drop-shadow-lg">Screening Prep</h1>
+                <div class="bat-panel p-10 max-w-3xl text-xl leading-relaxed text-gray-300 rounded-3xl border border-white/5">
+                    <p class="mb-6 font-bold text-white">Student Focus: Listen to the tone of the voices.</p>
+                    <p class="mb-6">The audio is dark, whispered, and intense. Can you hear the Imperatives?</p>
+                    <p class="italic text-lg text-gray-400">"Watch carefully. Notice how Batman uses fear against the criminals."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 12: THE TRAILER -->
+        <section class="page">
+            <div class="page-content h-full w-full max-w-6xl">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Security Feed</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-8 text-white drop-shadow-lg">Camera 01: Gotham</h1>
+                
+                <div class="w-full aspect-video cinematic-frame cam-overlay bg-black/50 backdrop-blur-md relative z-20">
+                    <iframe class="w-full h-full rounded-xl" src="https://www.youtube.com/embed/mqqft2x_Aa4?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 13: OBSERVATION CHECK -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Visual Comprehension</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Observation Check</h1>
+                
+                <p class="text-lg mb-10 text-gray-300 drop-shadow-md">Ask these simple A2 questions to check their visual understanding.</p>
+
+                <div class="space-y-6 w-full max-w-4xl">
+                    <div class="bat-panel p-8 interactive-card rounded-2xl" onclick="this.classList.toggle('open')">
+                        <p class="font-bold text-2xl text-white">Q: What did the killer leave in the coffee cup?</p>
+                        <div class="reveal-content text-bat-red font-bold text-xl mt-4">
+                            > A question mark (?) from the Riddler.
+                        </div>
+                    </div>
+                    <div class="bat-panel p-8 interactive-card rounded-2xl" onclick="this.classList.toggle('open')">
+                        <p class="font-bold text-2xl text-white">Q: Did Batman use a gun or his fists to fight?</p>
+                        <div class="reveal-content text-bat-red font-bold text-xl mt-4">
+                            > He used his fists.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 14: SCRIPT ANALYSIS -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Wiretap Logs</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Audio Transcript</h1>
+                
+                <p class="text-lg mb-8 text-gray-300 drop-shadow-md">Review the intercepted audio. Click the <span class="text-bat-green">highlighted words</span> to scan them in the Bat-Computer.</p>
+
+                <div class="w-full max-w-4xl text-left bg-black/40 border border-white/10 p-8 md:p-12 rounded-3xl shadow-[0_0_40px_rgba(220,38,38,0.1)] relative overflow-hidden backdrop-blur-xl">
+                    <!-- Watermark -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-9xl text-white opacity-[0.02] font-black pointer-events-none select-none">
+                        GCPD
+                    </div>
+                    
+                    <div class="space-y-8 relative z-10 font-typewriter text-lg md:text-xl">
+                        <!-- Line 1 -->
+                        <div>
+                            <span class="text-bat-red font-bold text-sm tracking-widest bg-bat-red/10 px-2 py-1 rounded">[ 00:12 - THE BATMAN ]</span>
+                            <p class="text-gray-300 mt-4 leading-relaxed">
+                                "<span class="dict-link" onclick="openBatComputer('fear')">Fear</span> is a <span class="dict-link" onclick="openBatComputer('tool')">tool</span>. When that light hits the sky, it's not just a call. It's a <span class="dict-link" onclick="openBatComputer('warning')">warning</span>."
+                            </p>
+                        </div>
+                        
+                        <!-- Line 2 -->
+                        <div class="border-t border-white/5 pt-6">
+                            <span class="text-bat-green font-bold text-sm tracking-widest bg-bat-green/10 px-2 py-1 rounded">[ 01:45 - THE RIDDLER ]</span>
+                            <p class="text-gray-300 mt-4 leading-relaxed">
+                                "No more <span class="dict-link" onclick="openBatComputer('lies')">lies</span>."
+                            </p>
+                        </div>
+
+                        <!-- Line 3 -->
+                        <div class="border-t border-white/5 pt-6">
+                            <span class="text-gray-500 font-bold text-sm tracking-widest bg-gray-800/50 px-2 py-1 rounded">[ 02:10 - UNKNOWN SUSPECT ]</span>
+                            <p class="text-gray-400 mt-4 leading-relaxed italic">
+                                "Who the hell are you?"
+                            </p>
+                        </div>
+
+                        <!-- Line 4 -->
+                        <div class="border-t border-white/5 pt-6">
+                            <span class="text-bat-red font-bold text-sm tracking-widest bg-bat-red/10 px-2 py-1 rounded">[ 02:12 - THE BATMAN ]</span>
+                            <p class="text-white font-bold mt-4 leading-relaxed text-2xl md:text-3xl drop-shadow-[0_0_10px_rgba(220,38,38,0.5)]">
+                                "I'm <span class="dict-link !text-bat-red !border-bat-red hover:bg-bat-red/20" onclick="openBatComputer('vengeance')">Vengeance</span>."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 15: DEBATE (VENGEANCE) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Discussion</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Justice vs Vengeance</h1>
+                
+                <div class="bat-panel p-12 max-w-4xl w-full rounded-3xl text-center">
+                    <p class="text-2xl text-gray-300 italic mb-8 leading-relaxed">
+                        "Batman says 'I am Vengeance'. What is the difference between Vengeance (revenge) and Justice (police/law)?"
+                    </p>
+                    <p class="text-xl font-bold text-white mb-4">Which one is better for a city?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- ACT IV: GRAMMAR 2 & INVESTIGATION              -->
+        <!-- ============================================== -->
+
+        <!-- PAGE 16: GRAMMAR 2 (MODALS) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Grammar 02</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-8 text-white drop-shadow-lg">Modals of Deduction</h1>
+                
+                <p class="text-xl mb-10 text-gray-300 drop-shadow-md">Detectives use <strong>Modals</strong> to guess facts when they look at clues.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center w-full max-w-5xl">
+                    <div class="bat-panel p-8 rounded-3xl border-t-4 border-t-bat-green">
+                        <h3 class="font-black text-3xl text-white mb-2">MUST</h3>
+                        <p class="text-bat-green font-bold mb-6 font-typewriter tracking-widest">90% SURE (YES)</p>
+                        <p class="text-gray-300 italic text-lg">"He wears a bat suit. He <strong class="text-white">must</strong> be Batman."</p>
+                    </div>
+                    <div class="bat-panel p-8 rounded-3xl border-t-4 border-t-yellow-500">
+                        <h3 class="font-black text-3xl text-white mb-2">MIGHT</h3>
+                        <p class="text-yellow-500 font-bold mb-6 font-typewriter tracking-widest">50% SURE (MAYBE)</p>
+                        <p class="text-gray-300 italic text-lg">"He <strong class="text-white">might</strong> be Bruce Wayne. I'm not sure."</p>
+                    </div>
+                    <div class="bat-panel p-8 rounded-3xl border-t-4 border-t-bat-red">
+                        <h3 class="font-black text-3xl text-white mb-2">CAN'T</h3>
+                        <p class="text-bat-red font-bold mb-6 font-typewriter tracking-widest">90% SURE (NO)</p>
+                        <p class="text-gray-300 italic text-lg">"He is too young. He <strong class="text-white">can't</strong> be the killer."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 17: THE EVIDENCE BOARD -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Interactive Challenge</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-8 text-white drop-shadow-lg">The Evidence Board</h1>
+                
+                <p class="text-xl mb-10 text-gray-300 drop-shadow-md">Look at the clues. What is your deduction? Click to pin the answer.</p>
+
+                <!-- Corkboard Effect -->
+                <div class="w-full max-w-4xl p-10 rounded-xl shadow-2xl relative" style="background-color: rgba(92, 64, 51, 0.9); background-image: url('data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h40v40H0V0zm20 20h20v20H20V20zM0 20h20v20H0V20zM20 0h20v20H20V0z\' fill=\'%23000\' fill-opacity=\'0.2\' fill-rule=\'evenodd\'/%3E%3C/svg%3E'); border: 12px solid #291d12;">
+                    
+                    <div class="space-y-8 relative z-10 flex flex-col items-center">
+                        <div class="bg-[#fefce8] text-black p-6 shadow-[0_10px_20px_rgba(0,0,0,0.6)] rotate-2 w-full max-w-xl cursor-pointer hover:scale-105 transition-transform relative" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <!-- Pin -->
+                            <div class="absolute -top-3 left-1/2 w-4 h-4 bg-red-600 rounded-full shadow-md border border-red-900 -translate-x-1/2"></div>
+                            
+                            <p class="font-typewriter font-bold text-red-700 mb-2 uppercase text-sm border-b border-gray-300 pb-2">Clue 1: The killer left a puzzle.</p>
+                            <p class="text-xl font-bold mt-4">It <span class="bg-yellow-300 px-2">(must / can't)</span> be the Riddler!</p>
+                            <div class="ans hidden mt-4 pt-4 border-t border-gray-300 text-green-700 font-black text-2xl">> MUST</div>
+                        </div>
+
+                        <div class="bg-[#fefce8] text-black p-6 shadow-[0_10px_20px_rgba(0,0,0,0.6)] -rotate-1 w-full max-w-xl cursor-pointer hover:scale-105 transition-transform relative" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <!-- Pin -->
+                            <div class="absolute -top-3 left-1/2 w-4 h-4 bg-blue-600 rounded-full shadow-md border border-blue-900 -translate-x-1/2"></div>
+
+                            <p class="font-typewriter font-bold text-red-700 mb-2 uppercase text-sm border-b border-gray-300 pb-2">Clue 2: The suspect is very poor.</p>
+                            <p class="text-xl font-bold mt-4">He <span class="bg-yellow-300 px-2">(must / can't)</span> be Bruce Wayne.</p>
+                            <div class="ans hidden mt-4 pt-4 border-t border-gray-300 text-green-700 font-black text-2xl">> CAN'T</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 18: VISUAL DEDUCTION -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Visual Deduction</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Who is it?</h1>
+                
+                <p class="text-xl mb-10 text-gray-300 drop-shadow-md">Complete the deduction based on the visual clue.</p>
+
+                <div class="bat-panel p-10 max-w-3xl w-full rounded-3xl text-center">
+                    <span class="text-6xl mb-6 block drop-shadow-md">🐧 ☔</span>
+                    <p class="text-2xl font-bold text-white mb-6">"The criminal is wearing a tuxedo and holding an umbrella."</p>
+                    <p class="text-xl text-gray-300 mb-8">He <span class="border-b-2 border-gray-500 px-8 mx-2 text-transparent">___</span> be the Penguin.</p>
+                    <button class="btn-outline px-6 py-2 rounded-full font-bold tracking-widest uppercase" onclick="this.nextElementSibling.classList.toggle('hidden')">Reveal</button>
+                    <p class="hidden mt-6 text-3xl font-black text-bat-green">> MUST</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 19: THE WOW MECHANIC (UV FLASHLIGHT) -->
+        <section class="page">
+            <div class="page-content flex flex-col justify-center h-full w-full">
+                <div class="text-center mb-8">
+                    <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-green animate-pulse drop-shadow-[0_0_10px_green]">Scanning Tool</h2>
+                    <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest text-white drop-shadow-lg">The UV Flashlight</h1>
+                    <p class="text-lg mt-4 text-gray-300 drop-shadow-md">Ask the student where to investigate. <strong>Move your mouse inside the scanner</strong> to reveal the hidden text.</p>
+                </div>
+
+                <div id="uv-container" class="w-full h-80 max-w-4xl mx-auto shadow-[0_0_50px_rgba(34,197,94,0.1)] relative z-20">
+                    <div id="uv-hidden-text">
+                        <p class="text-6xl mb-4">?</p>
+                        <p>NO MORE LIES.</p>
+                        <p>HE MUST PAY.</p>
+                    </div>
+                    <div id="uv-overlay">
+                        <div class="scan-hint">Hover to Scan Area</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- ACT V: ROLEPLAY & CONCLUSION                 -->
+        <!-- ============================================== -->
+
+        <!-- PAGE 20: ROLEPLAY 1 -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Speaking Practice</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">The Interrogation</h1>
+                
+                <div class="flex flex-col md:flex-row gap-8 w-full max-w-5xl min-h-[45vh]">
+                    <!-- Teacher -->
+                    <div class="flex-1 bat-panel p-10 flex flex-col justify-center text-center border-t-2 border-t-bat-green rounded-3xl hover:bg-black/60 transition-colors">
+                        <h3 class="text-3xl font-black mb-2 uppercase text-bat-green drop-shadow-md">Teacher</h3>
+                        <p class="text-sm font-typewriter text-gray-400 mb-8 uppercase tracking-widest">Plays: The Riddler</p>
+                        <p class="text-2xl italic mb-6 text-white font-light">"You're a part of this too."</p>
+                        <p class="text-2xl italic text-white font-light">"What is black and blue and dead all over?"</p>
+                    </div>
+                    
+                    <!-- Student -->
+                    <div class="flex-1 bat-panel p-10 flex flex-col justify-center text-center border-t-2 border-t-bat-red rounded-3xl hover:bg-black/60 transition-colors">
+                        <h3 class="text-3xl font-black mb-2 uppercase text-bat-red drop-shadow-md">Student</h3>
+                        <p class="text-sm font-typewriter text-gray-400 mb-8 uppercase tracking-widest">Plays: The Batman</p>
+                        <p class="text-2xl italic mb-6 font-bold text-white">"How am I a part of this?!"</p>
+                        <p class="text-2xl italic mb-6 font-bold text-white">"Tell me what you did! Don't play games!"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 21: ROLEPLAY 2 (GORDON) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Speaking Practice</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Police Orders</h1>
+                
+                <div class="bat-panel p-12 max-w-4xl w-full rounded-3xl text-center">
+                    <span class="text-6xl mb-6 block drop-shadow-md">🚔</span>
+                    <p class="text-2xl text-gray-300 italic mb-8 leading-relaxed">
+                        "You are Commissioner Gordon. Give 3 orders (Imperatives) to your police officers to catch the Riddler."
+                    </p>
+                    <p class="text-lg text-bat-red font-typewriter mb-4">> Examples: "Turn on the Bat-Signal!", "Don't shoot him!"</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 22: SPEAKING (MASKS) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Conversation</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Masks We Wear</h1>
+                
+                <div class="bat-panel p-12 max-w-4xl w-full rounded-3xl text-center">
+                    <span class="text-6xl mb-6 block opacity-80 drop-shadow-md">🎭</span>
+                    <p class="text-2xl text-white font-bold mb-8 leading-relaxed">
+                        "Batman wears a mask to hide his real face."
+                    </p>
+                    <p class="text-xl text-gray-300 italic">
+                        "Do you ever hide your true feelings or personality at work or school? Do we all wear 'invisible masks'?"
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 23: SPEAKING (SECRETS) -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Conversation</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Secrets & Lies</h1>
+                
+                <div class="bat-panel p-12 max-w-4xl w-full rounded-3xl text-center border-t-2 border-t-bat-green">
+                    <p class="text-2xl text-white font-bold mb-8 leading-relaxed">
+                        "The Riddler hates people who lie."
+                    </p>
+                    <p class="text-xl text-gray-300 italic">
+                        "Why do people lie? Is it ever okay to tell a lie to protect someone?"
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 24: HOMEWORK -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">Homework</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">The Final Riddle</h1>
+                
+                <div class="bat-panel p-12 border border-bat-green/30 max-w-3xl w-full rounded-3xl bg-bat-green/5 relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 text-9xl opacity-10 text-bat-green font-typewriter">?</div>
+                    <h3 class="font-typewriter text-3xl font-bold mb-6 text-bat-green border-b border-bat-green/20 pb-4 relative z-10">GCPD Notice</h3>
+                    <p class="text-2xl mb-8 leading-relaxed text-white relative z-10 font-light">
+                        "Write <strong>5 rules (Imperatives)</strong> for the citizens of Gotham to stay safe at night."
+                    </p>
+                    <div class="text-left font-typewriter text-gray-400 space-y-3 text-lg pl-6 relative z-10 border-l-2 border-gray-600">
+                        <p>Ex 1: Lock your doors.</p>
+                        <p>Ex 2: Don't walk alone.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 25: END -->
+        <section class="page">
+            <div class="page-content">
+                <h2 class="font-typewriter font-bold tracking-widest mb-2 uppercase text-sm text-bat-red drop-shadow-md">End of Shift</h2>
+                <h1 class="text-4xl md:text-5xl font-black font-base uppercase tracking-widest mb-10 text-white drop-shadow-lg">Case Closed</h1>
+                
+                <div class="space-y-4 max-w-xl w-full text-lg font-bold text-left mb-12 relative z-20">
+                    <label class="flex items-center gap-6 p-6 bat-panel rounded-2xl cursor-pointer hover:bg-white/5 transition-colors">
+                        <input type="checkbox" class="w-6 h-6 accent-bat-red">
+                        <span class="text-gray-200">Crime Vocabulary acquired.</span>
+                    </label>
+                    <label class="flex items-center gap-6 p-6 bat-panel rounded-2xl cursor-pointer hover:bg-white/5 transition-colors">
+                        <input type="checkbox" class="w-6 h-6 accent-bat-red">
+                        <span class="text-gray-200">Imperatives (Commands) mastered.</span>
+                    </label>
+                    <label class="flex items-center gap-6 p-6 bat-panel rounded-2xl cursor-pointer hover:bg-white/5 transition-colors">
+                        <input type="checkbox" class="w-6 h-6 accent-bat-red">
+                        <span class="text-gray-200">Modals of Deduction correctly pinned.</span>
+                    </label>
+                </div>
+
+                <div class="w-full flex flex-col items-center relative z-20">
+                    <p class="mb-6 text-xl text-gray-400 drop-shadow-md">Rate the intensity of this trailer:</p>
+                    <div class="flex justify-center gap-4 md:gap-6 mb-8">
+                        <button onclick="rate(1)" class="bat-signal text-6xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform">🦇</button>
+                        <button onclick="rate(2)" class="bat-signal text-6xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform">🦇</button>
+                        <button onclick="rate(3)" class="bat-signal text-6xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform">🦇</button>
+                        <button onclick="rate(4)" class="bat-signal text-6xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform">🦇</button>
+                        <button onclick="rate(5)" class="bat-signal text-6xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform">🦇</button>
+                    </div>
+                    <div id="rat-hub" class="hidden font-bold text-2xl text-bat-red uppercase tracking-widest">> <span id="star-c" class="text-white mx-2 font-black text-4xl"></span> Bat-Signals.</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM BAR (Pagination) -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-black/40 backdrop-blur-xl border-t border-white/5 z-40 flex items-center justify-between px-6 md:px-10">
+        <div class="flex-1 flex justify-start">
+            <button onclick="prevPage()" class="btn-outline text-xs md:text-sm px-6 py-2 rounded-full uppercase tracking-widest font-bold" id="btn-prev">
+                << Prev
+            </button>
+        </div>
+        
+        <div class="flex-1 flex flex-col items-center justify-center">
+            <div class="font-base font-black text-xl md:text-2xl tracking-widest text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
+                PAGE <span id="page-num" class="text-bat-red">01</span> / <span id="total-pages">25</span>
+            </div>
+            <div class="font-typewriter font-bold text-[10px] tracking-widest text-gray-500 mt-1">
+                POWERED BY WOLFLIX
+            </div>
+        </div>
+
+        <div class="flex-1 flex justify-end">
+            <button onclick="nextPage()" class="btn-outline text-xs md:text-sm px-6 py-2 rounded-full uppercase tracking-widest font-bold" id="btn-next">
+                Next >>
+            </button>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OUT NOTEPAD -->
+    <aside id="notepad-panel" class="fixed top-0 right-0 w-full max-w-md h-full bg-[#050505]/95 backdrop-blur-2xl border-l border-white/10 z-50 translate-x-full flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.9)] transition-transform duration-500">
+        <div class="p-6 border-b border-white/5 bg-black/50 flex justify-between items-center">
+            <h2 class="font-typewriter font-bold text-bat-red uppercase tracking-widest text-base flex items-center gap-2">
+                GCPD Case Notes
+            </h2>
+            <button onclick="toggleNotepad()" class="text-gray-400 hover:text-white font-black text-2xl px-2 transition-colors">✕</button>
+        </div>
+        <textarea class="flex-1 w-full bg-transparent p-8 font-typewriter text-gray-300 text-xl leading-relaxed outline-none resize-none placeholder:text-gray-700" placeholder="Type your case notes here..."></textarea>
+    </aside>
+
+    <!-- SLIDE-OUT BAT-COMPUTER (Dictionary) -->
+    <aside id="bat-computer" class="fixed top-0 right-0 w-full max-w-md h-full bg-[#020617]/95 backdrop-blur-2xl border-l-2 border-bat-green z-50 translate-x-full flex flex-col shadow-[-10px_0_30px_rgba(34,197,94,0.1)] transition-transform duration-500 font-typewriter">
+        <div class="p-6 border-b border-bat-green/30 bg-black/50 flex justify-between items-center">
+            <h2 class="font-bold text-bat-green uppercase tracking-widest text-base flex items-center gap-2 animate-pulse">
+                > GCPD Database
+            </h2>
+            <button onclick="closeBatComputer()" class="text-bat-green hover:text-white font-black text-2xl px-2 transition-colors">✕</button>
+        </div>
+        <div class="flex-1 w-full p-8 overflow-y-auto" id="bat-content">
+            <!-- Content injected via JS -->
+            <p class="text-bat-green/50 text-center mt-10">Waiting for query...</p>
+        </div>
+    </aside>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentPage = 0;
+        const pages = document.querySelectorAll('.page');
+        const totalPages = pages.length;
+
+        function updatePagination() {
+            document.getElementById('page-num').innerText = (currentPage + 1).toString().padStart(2, '0');
+            document.getElementById('total-pages').innerText = totalPages;
+            document.getElementById('btn-prev').disabled = currentPage === 0;
+            document.getElementById('btn-next').disabled = currentPage === totalPages - 1;
+            
+            pages[currentPage].scrollTo(0,0);
+        }
+
+        function goToPage(index) {
+            if(index < 0 || index >= totalPages) return;
+            pages[currentPage].classList.remove('active');
+            currentPage = index;
+            pages[currentPage].classList.add('active');
+            updatePagination();
+        }
+
+        function nextPage() { goToPage(currentPage + 1); }
+        function prevPage() { goToPage(currentPage - 1); }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextPage();
+            if(e.key === 'ArrowLeft') prevPage();
+        });
+
+        // --- 2. Fullscreen & Panels ---
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            
+            try {
+                if (!doc.fullscreenElement) {
+                    const promise = req ? req.call(docEl) : null;
+                    if (promise && promise.catch) {
+                        promise.catch(err => console.warn("Modo tela cheia bloqueado.", err));
+                    }
+                } else {
+                    const promise = exit ? exit.call(doc) : null;
+                    if (promise && promise.catch) {
+                        promise.catch(err => console.warn("Erro ao sair da tela cheia.", err));
+                    }
+                }
+            } catch (err) {
+                console.warn("Fullscreen error", err);
+            }
+        }
+
+        function toggleNotepad() {
+            document.getElementById('notepad-panel').classList.toggle('translate-x-full');
+            document.getElementById('bat-computer').classList.add('translate-x-full');
+        }
+
+        // --- Praise System ---
+        function triggerPraise(textHTML) {
+            const popup = document.getElementById('praise-popup');
+            const textContainer = document.getElementById('praise-text');
+            
+            textContainer.innerHTML = textHTML;
+            popup.classList.remove('hidden');
+            popup.classList.add('praise-anim');
+            
+            // Remove a animação e esconde depois de 2 segundos
+            setTimeout(() => {
+                popup.classList.remove('praise-anim');
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // --- 3. GCPD Database (Bat-Computer) ---
+        const batDB = {
+            'vigilante': {
+                def: 'A person who tries in an unofficial way to prevent crime, or to catch and punish someone who has committed a crime.',
+                ex: 'Batman operates outside the law as a masked vigilante.',
+                q: 'Is it ever acceptable to be a vigilante?'
+            },
+            'corrupt': {
+                def: 'Dishonest or illegal behavior, especially by people in power.',
+                ex: 'The Riddler is targeting corrupt politicians in Gotham.',
+                q: 'What is the biggest cause of corruption in modern society?'
+            },
+            'clues': {
+                def: 'A sign or some information that helps you to solve a problem or a crime.',
+                ex: 'The detective found several hidden clues at the crime scene.',
+                q: 'If you were a detective, what is the first clue you would look for?'
+            },
+            'riddles': {
+                def: 'A type of question that describes something in a difficult and confusing way and has a clever or funny answer.',
+                ex: 'The killer left dangerous riddles for the police.',
+                q: 'Can you tell me a simple riddle?'
+            },
+            'fear': {
+                def: 'An unpleasant emotion caused by the threat of danger, pain, or harm.',
+                ex: 'Batman uses fear to control criminals.',
+                q: 'What is your biggest fear?'
+            },
+            'tool': {
+                def: 'A device or implement used to carry out a particular function.',
+                ex: 'Fear is a tool used to keep Gotham safe.',
+                q: 'What is the most important tool for a detective?'
+            },
+            'warning': {
+                def: 'A statement or event that indicates a possible danger or problem.',
+                ex: 'The Bat-Signal is a warning to criminals.',
+                q: 'Do you pay attention to warnings?'
+            },
+            'lies': {
+                def: 'False statements made with deliberate intent to deceive.',
+                ex: 'The Riddler wants to expose the lies of Gotham\'s elite.',
+                q: 'Is it ever okay to tell a lie?'
+            },
+            'vengeance': {
+                def: 'Hurting someone because they hurt you (revenge).',
+                ex: 'He is punishing the bad guys because he is angry, not just for justice.',
+                q: 'Is vengeance the same as justice?'
+            }
+        };
+
+        function openBatComputer(word) {
+            document.getElementById('notepad-panel').classList.add('translate-x-full');
+            const panel = document.getElementById('bat-computer');
+            const content = document.getElementById('bat-content');
+            const data = batDB[word.toLowerCase()];
+            
+            panel.classList.remove('translate-x-full');
+            
+            if(data) {
+                content.innerHTML = `
+                    <p class="text-bat-green opacity-50 mb-2">> MATCH FOUND</p>
+                    <h3 class="text-4xl font-black text-white uppercase mb-6 drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]">${word}</h3>
+                    
+                    <p class="text-bat-green opacity-50 mb-1">> DEFINITION:</p>
+                    <p class="text-lg text-gray-300 mb-8 leading-relaxed">${data.def}</p>
+                    
+                    <p class="text-bat-green opacity-50 mb-1">> CASE EXAMPLE:</p>
+                    <p class="text-lg text-white font-bold italic border-l-2 border-bat-green pl-4 mb-8 bg-bat-green/10 p-4 rounded">${data.ex}</p>
+                    
+                    <p class="text-bat-green opacity-50 mb-1">> INTERROGATION PROMPT:</p>
+                    <p class="text-lg text-bat-green">${data.q}</p>
+                `;
+            } else {
+                content.innerHTML = `<p class="text-red-500 font-bold">> ERROR: CLASSIFIED OR NOT FOUND.</p>`;
+            }
+        }
+
+        function closeBatComputer() {
+            document.getElementById('bat-computer').classList.add('translate-x-full');
+        }
+
+        // --- 4. UV Flashlight Mechanic ---
+        const uvContainer = document.getElementById('uv-container');
+        const uvOverlay = document.getElementById('uv-overlay');
+
+        if(uvContainer && uvOverlay) {
+            uvOverlay.style.background = '#050505';
+            
+            uvContainer.addEventListener('mousemove', (e) => {
+                const rect = uvContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Hide hint on hover
+                const hint = uvContainer.querySelector('.scan-hint');
+                if(hint) hint.style.opacity = '0';
+                
+                // Círculo luminoso transparente que revela o texto verde
+                uvOverlay.style.background = `radial-gradient(circle 140px at ${x}px ${y}px, transparent 0%, rgba(5,5,5,0.85) 50%, #050505 100%)`;
+            });
+            
+            uvContainer.addEventListener('mouseleave', () => {
+                uvOverlay.style.background = '#050505';
+                const hint = uvContainer.querySelector('.scan-hint');
+                if(hint) hint.style.opacity = '1';
+            });
+        }
+
+        // --- 5. Rating ---
+        function rate(n) {
+            const drops = document.querySelectorAll('.bat-signal');
+            drops.forEach((d, i) => {
+                d.classList.toggle('grayscale', i >= n);
+                d.classList.toggle('opacity-30', i >= n);
+                if(i < n) d.style.filter = "drop-shadow(0 0 15px rgba(220,38,38,0.8))";
+                else d.style.filter = "none";
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            document.getElementById('star-c').innerText = n;
+        }
+
+        // Initialize
+        updatePagination();
+    </script>
+</body>
+</html>
